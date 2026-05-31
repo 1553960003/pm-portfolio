@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CLYING 方境 · 硬件产品经理作品集</title>
+  <style>
+    :root {
+      --bg: #f4f4f1;
+      --paper: #ffffff;
+      --ink: #202223;
+      --muted: #686d70;
+      --line: #d9d6ce;
+      --soft: #efeee9;
+      --dark: #262829;
+      --accent: #78736b;
+      --shadow: 0 14px 34px rgba(32, 34, 35, .07);
+      --shadow-strong: 0 24px 52px rgba(32, 34, 35, .12);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.72;
+      text-rendering: geometricPrecision;
+    }
+
+    body::before {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      content: "";
+      pointer-events: none;
+      opacity: .42;
+      background:
+        linear-gradient(115deg, rgba(255,255,255,.72), transparent 38%, rgba(32,34,35,.035) 76%, transparent),
+        repeating-linear-gradient(0deg, rgba(32,34,35,.018) 0 1px, transparent 1px 5px);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    section { scroll-margin-top: 86px; }
+
+    .nav {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 20;
+      border-bottom: 1px solid rgba(217, 214, 206, .88);
+      background: rgba(247, 247, 244, .86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: background .28s ease, box-shadow .28s ease, border-color .28s ease;
+    }
+
+    .nav.is-scrolled {
+      border-color: rgba(217, 214, 206, .68);
+      background: rgba(247, 247, 244, .74);
+      box-shadow: 0 14px 34px rgba(32, 34, 35, .07);
+    }
+
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 30;
+      width: 100%;
+      height: 2px;
+      transform: scaleX(0);
+      transform-origin: left center;
+      background: linear-gradient(90deg, #2f3132, #8c887f);
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .nav-inner {
+      width: min(1180px, calc(100% - 48px));
+      height: 64px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 800;
+      white-space: nowrap;
+      letter-spacing: .01em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a {
+      padding: 8px 10px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+      position: relative;
+      isolation: isolate;
+      transition: background .22s ease, color .22s ease, transform .22s ease;
+    }
+
+    .nav-links a::before {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      content: "";
+      border-radius: inherit;
+      background: rgba(255, 255, 255, .52);
+      opacity: 0;
+      transform: scale(.92);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.72);
+      transition: opacity .22s ease, transform .32s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    .nav-links a:hover,
+    .nav-links a.is-active {
+      color: var(--ink);
+      transform: translateY(-1px);
+    }
+
+    .nav-links a:hover::before,
+    .nav-links a.is-active::before {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .nav-links a.glass-pulse::before {
+      opacity: 1;
+      transform: scale(1);
+      animation: navGlassOut .52s ease forwards;
+    }
+
+    @keyframes navGlassOut {
+      to {
+        opacity: 0;
+        transform: scale(1.1);
+      }
+    }
+
+    .nav-links a::after {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 4px;
+      height: 1px;
+      content: "";
+      transform: scaleX(0);
+      transform-origin: left center;
+      background: var(--accent);
+      transition: transform .22s ease;
+    }
+
+    .nav-links a.is-active::after {
+      transform: scaleX(1);
+    }
+
+    .nav-links a:focus-visible,
+    .scroll-cue:focus-visible {
+      outline: 1px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    .hero {
+      min-height: 100vh;
+      padding: 120px 0 48px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      background:
+        linear-gradient(90deg, rgba(247,247,244,.98), rgba(247,247,244,.70)),
+        repeating-linear-gradient(90deg, transparent 0, transparent 78px, rgba(217,214,206,.32) 79px);
+    }
+
+    .hero::before {
+      position: absolute;
+      inset: 0;
+      content: "";
+      pointer-events: none;
+      opacity: .46;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.7), transparent 34%),
+        repeating-linear-gradient(135deg, rgba(32,34,35,.035) 0 1px, transparent 1px 18px);
+      mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(360px, .86fr) minmax(0, 1.14fr);
+      gap: 48px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      margin-bottom: 18px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      margin-bottom: 24px;
+      font-size: clamp(40px, 5.4vw, 68px);
+      line-height: 1.08;
+      text-wrap: balance;
+    }
+
+    .hero-subtitle {
+      max-width: 740px;
+      margin-bottom: 28px;
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    .tags, .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tags { margin-bottom: 52px; }
+
+    .tag, .pill {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.6);
+      border-radius: 4px;
+      color: var(--dark);
+      font-size: 13px;
+      box-shadow: 0 1px 0 rgba(255,255,255,.72) inset;
+      transition: transform .22s ease, border-color .22s ease, background .22s ease;
+    }
+
+    .tag { min-height: 34px; padding: 6px 12px; }
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .tag:hover,
+    .pill:hover {
+      transform: translateY(-1px);
+      border-color: #bdb8ae;
+      background: rgba(255,255,255,.86);
+    }
+
+    .scroll-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .scroll-cue::before {
+      width: 42px;
+      height: 1px;
+      content: "";
+      background: var(--accent);
+      transform-origin: left center;
+      animation: cueLine 1.8s ease-in-out infinite;
+    }
+
+    @keyframes cueLine {
+      0%, 100% { transform: scaleX(.62); opacity: .52; }
+      45% { transform: scaleX(1); opacity: 1; }
+    }
+
+    .hero-media {
+      min-height: 560px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: url("assets/hero.png") center / cover no-repeat;
+      box-shadow: var(--shadow-strong);
+      position: relative;
+      overflow: hidden;
+      transform: perspective(1200px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg)) translate3d(0, var(--scroll-shift, 0px), 0);
+      transition: transform .24s ease, box-shadow .24s ease;
+      will-change: transform;
+    }
+
+    .hero-media::after,
+    .showcase-main::after,
+    .asset-visual::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.06));
+      opacity: .52;
+      transition: opacity .2s ease;
+    }
+
+    .hero-media .media-sheen,
+    .showcase-main .media-sheen,
+    .asset-visual .media-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(110deg, transparent 0%, rgba(255,255,255,.16) 42%, transparent 58%);
+      transform: translateX(-120%);
+      transition: transform .9s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .hero-media:hover,
+    .showcase-main:hover {
+      transform: perspective(1200px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg)) translate3d(0, calc(var(--scroll-shift, 0px) - 2px), 0);
+      box-shadow: 0 24px 58px rgba(32, 34, 35, .12);
+    }
+
+    .hero-media:hover::after,
+    .showcase-main:hover::after,
+    .asset-card:hover .asset-visual::after {
+      opacity: .32;
+    }
+
+    .hero-media:hover .media-sheen,
+    .showcase-main:hover .media-sheen,
+    .asset-card:hover .media-sheen {
+      transform: translateX(120%);
+    }
+
+    .section {
+      padding: 88px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section:nth-child(even) { background: #fbfbf9; }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: 84px minmax(0, 1fr);
+      gap: 28px;
+      margin-bottom: 34px;
+      align-items: start;
+    }
+
+    .section-head::after {
+      grid-column: 2;
+      width: 100%;
+      height: 1px;
+      content: "";
+      background: linear-gradient(90deg, var(--line), transparent);
+    }
+
+    .num {
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 900;
+      padding-top: 8px;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+      font-size: clamp(28px, 3vw, 42px);
+      line-height: 1.2;
+    }
+
+    h3 {
+      margin-bottom: 10px;
+      font-size: 18px;
+      line-height: 1.35;
+    }
+
+    .lead {
+      max-width: 860px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .grid-2, .grid-3, .grid-4 {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .card, .sku-card, .asset-card, .flow-step {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: rgba(255,255,255,.86);
+      position: relative;
+      overflow: hidden;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+      will-change: transform;
+    }
+
+    .card, .sku-card, .flow-step { padding: 24px; }
+
+    .card:hover, .sku-card:hover, .asset-card:hover, .flow-step:hover {
+      transform: perspective(900px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg)) translateY(-3px);
+      border-color: #bdb8ae;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .card p, .card li, .sku-card p, .flow-step p, td, th {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    ul { margin: 0; padding-left: 18px; }
+    li + li { margin-top: 7px; }
+
+    .slogan {
+      padding: 30px;
+      border-left: 4px solid var(--dark);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.38), transparent),
+        var(--soft);
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.35;
+      box-shadow: 0 1px 0 rgba(255,255,255,.7) inset;
+    }
+
+    .metric {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 30px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .showcase-main {
+      min-height: 440px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: url("assets/showcase.png") center / cover no-repeat;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      transform: translate3d(0, var(--scroll-shift, 0px), 0);
+      transition: transform .22s ease, box-shadow .22s ease;
+      will-change: transform;
+    }
+
+    .showcase-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .showcase-item {
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: rgba(255,255,255,.86);
+      position: relative;
+      overflow: hidden;
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+
+    .showcase-item:hover {
+      transform: perspective(900px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg)) translateX(2px);
+      border-color: #bdb8ae;
+      background: #fff;
+    }
+
+    .showcase-item span, .asset-body span, .flow-step span {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .asset-card {
+      overflow: hidden;
+      min-height: 100%;
+    }
+
+    .asset-visual {
+      min-height: 260px;
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      position: relative;
+      transition: background-size .72s cubic-bezier(.22, 1, .36, 1), background-position .72s cubic-bezier(.22, 1, .36, 1), filter .72s ease;
+    }
+
+    .asset-card:hover .asset-visual {
+      min-height: 260px;
+      background-size: cover;
+      background-position: center 58%;
+      filter: saturate(1.02) contrast(1.02);
+    }
+
+    .asset-card:hover .asset-poster {
+      min-height: 360px;
+    }
+
+    .asset-detail { background-image: url("assets/detail.png"); }
+    .asset-colors { background-image: url("assets/colors.png"); }
+    .asset-poster {
+      min-height: 360px;
+      background-image: url("assets/poster.png");
+    }
+
+    .asset-body { padding: 20px; }
+    .asset-body p { color: var(--muted); font-size: 14px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--paper);
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 16px 18px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      color: var(--ink);
+      background: linear-gradient(180deg, #f3f2ee, #eae8e2);
+      font-size: 13px;
+    }
+
+    tbody tr {
+      transition: background .18s ease;
+    }
+
+    tbody tr:hover {
+      background: #fbfaf6;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .sku, .flow {
+      display: grid;
+      gap: 16px;
+    }
+
+    .sku { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .flow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .price {
+      display: block;
+      margin: 14px 0 18px;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: .01em;
+    }
+
+    .note {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .summary {
+      padding: 44px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--dark);
+      color: #f8f8f5;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .summary p {
+      max-width: 920px;
+      color: #c9c8c1;
+      font-size: 17px;
+    }
+
+    .summary strong { color: #fff; }
+
+    footer {
+      padding: 28px 0;
+      background: #fbfbf9;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity .72s cubic-bezier(.22, 1, .36, 1), transform .72s cubic-bezier(.22, 1, .36, 1);
+      transition-delay: calc(var(--reveal-delay, 0) * 70ms);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        transition-duration: .001ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .hero { min-height: auto; padding-top: 110px; }
+      .hero-grid, .showcase-grid, .grid-2, .grid-3, .grid-4, .sku, .flow, .asset-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-media { min-height: 420px; }
+      .showcase-main { min-height: 380px; }
+    }
+
+    @media (max-width: 680px) {
+      .wrap, .nav-inner { width: min(100% - 28px, 1180px); }
+      .brand { display: none; }
+      h1 { font-size: 40px; }
+      .hero-subtitle { font-size: 16px; }
+      .hero-media, .showcase-main { min-height: 320px; }
+      .section { padding: 68px 0; }
+      .section-head { grid-template-columns: 1fr; gap: 8px; }
+      .card, .sku-card, .flow-step, .summary { padding: 20px; }
+      .slogan { padding: 22px; font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#hero">CLYING</a>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#hero">首页</a>
+        <a href="#showcase">产品展示</a>
+        <a href="#overview">概述</a>
+        <a href="#market">市场</a>
+        <a href="#users">用户</a>
+        <a href="#strategy">策略</a>
+        <a href="#prd">PRD</a>
+        <a href="#materials">工艺</a>
+        <a href="#bom">BOM</a>
+        <a href="#risk">风险</a>
+        <a href="#summary">总结</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">From Design Intern to Aspiring Product Manager · Self-taught Practice</div>
+          <h1>桌面级蓝牙音响<br>产品思维推演与能力展示</h1>
+          <p class="hero-subtitle">我只有产品设计实习经历，但我想做产品经理。这个网站是我自学 PM 方法论后的自我训练成果——以"桌面级蓝牙音响"为假设命题，从市场洞察一路推到成本分析和风险识别。它不是项目经验，但它诚实展示了我目前的产品思维水平、学习能力和转行决心。</p>
+          <div class="tags">
+            <span class="tag">工业设计 → 产品经理</span>
+            <span class="tag">自学 PM 方法论</span>
+            <span class="tag">虚拟产品推演</span>
+          </div>
+          <a class="scroll-cue" href="#showcase">下滑查看产品展示</a>
+        </div>
+        <div class="hero-media" role="img" aria-label="首页产品场景图"><span class="media-sheen" aria-hidden="true"></span></div>
+      </div>
+    </section>
+
+    <section class="section" id="showcase">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="num">02</div>
+          <div>
+            <h2>产品展示</h2>
+            <p class="lead">产品形态定义：正方体机身 + 正面整面屏 + 多面金属网罩。每一个设计决策背后都有一个产品取舍——为什么是正方体、为什么是整面屏、为什么金属网罩要延伸到多个发声面。</p>
+          </div>
+        </div>
+        <div class="showcase-grid">
+          <div class="showcase-main" role="img" aria-label="产品主视图"><span class="media-sheen" aria-hidden="true"></span></div>
+          <div class="showcase-list">
+            <div class="showcase-item"><span>FORM</span><h3>正方体主形态</h3><p>产品决策：选择正方体而非圆柱或扁平形态，核心逻辑是「最小桌面占用 + 最大发声面积」。正方体在 120mm 边长的限定下，比圆柱多出约 27% 的有效发声面，同时几何稳定性降低用户对"设备会滚落"的潜意识焦虑。</p></div>
+            <div class="showcase-item"><span>MATERIAL</span><h3>塑料机身 + 表面处理</h3><p>产品决策：机身主体选用工程塑料而非铝合金。取舍逻辑：铝合金拉升质感但推高模具与 CNC 成本，且增加约 180g 重量，与"桌面轻便移动"的场景冲突。塑料的低成本优势可以释放预算给屏幕和声学单元，表面通过微磨砂纹理和精密装配缝控制品质感。</p></div>
+            <div class="showcase-item"><span>GRILLE</span><h3>多面金属网罩</h3><p>产品决策：网罩覆盖除屏幕面和底面外的所有可用面。取舍逻辑：网罩不只是防护件，它是产品视觉秩序的核心元素。网孔密度需要在「透声率 ≥ 85%」和「视觉遮挡内部结构」之间取平衡点；边缘固定方式直接影响共振频率，需要作为 EVT 阶段的重点验证项。</p></div>
+            <div class="showcase-item"><span>INTERACTION</span><h3>充电口与状态指示</h3><p>产品决策：充电口置于屏幕正下方居中位，指示灯紧邻其右侧。取舍逻辑：这是用户日常唯二需要"找到"的物理元素，集中布局降低认知成本。指示灯不追求 RGB 炫彩效果，仅用白/绿/红三色表达充电中、已满电、低电量三种状态——信息够用即可。</p></div>
+          </div>
+        </div>
+        <div class="asset-grid">
+          <article class="asset-card">
+            <div class="asset-visual asset-detail" role="img" aria-label="产品细节图"><span class="media-sheen" aria-hidden="true"></span></div>
+            <div class="asset-body"><span>Detail View</span><h3>细节图</h3><p>展示屏幕模组、充电口、指示灯、金属网罩和底部脚垫的空间布局关系。这些位置关系在 ID 阶段已考虑装配顺序和 FPC 走线空间，但最终需要结构工程师在堆叠评审中确认。</p></div>
+          </article>
+          <article class="asset-card">
+            <div class="asset-visual asset-colors" role="img" aria-label="产品配色图"><span class="media-sheen" aria-hidden="true"></span></div>
+            <div class="asset-body"><span>Color System</span><h3>配色图</h3><p>CMF 方向：色彩控制在低饱和色域内，以哑光深灰、雾白和碳黑为主色方案。核心挑战是三种材质（塑料机身、玻璃/亚克力屏幕面板、金属网罩）在批量生产中的色差一致性——需要在供应商端定义统一的色差容差标准（ΔE ≤ 1.5）。</p></div>
+          </article>
+          <article class="asset-card">
+            <div class="asset-visual asset-poster" role="img" aria-label="产品宣传海报"><span class="media-sheen" aria-hidden="true"></span></div>
+            <div class="asset-body"><span>Poster</span><h3>定位海报</h3><p>用于快速传达产品定位与目标人群——「为桌面而生的近场音响，不是便携蓝牙音箱」。海报是沟通工具而非包装素材，目标是让面试官或协作者在 5 秒内理解产品边界。</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="overview">
+      <div class="wrap">
+        <div class="section-head"><div class="num">03</div><div><h2>关于这份作品集</h2><p class="lead">诚实地说：我是一个只有产品设计实习经验、没有做过一天产品经理的人。但我花了三个月自学硬件 PM 方法论——读完了《硬件产品经理从入门到精通》、拆解了十几个产品的 BOM 和 PRD 案例、在电商评论区挖掘了上千条用户反馈。然后我给自己出了一道题："如果你要定义一款千元级桌面蓝牙音响，你会怎么思考？" 下面就是这个推演过程。它是一份作业，不是一份履历——但它是我目前能做到的最好水平。</p></div></div>
+        <div class="grid-2">
+          <div class="slogan">一面显示，多面发声；<br>小体积桌面，信息清晰可读</div>
+          <div class="card"><h3>我从设计实习中带过来了什么</h3><p>产品设计实习让我对三件事有体感：① CMF（颜色、材料、表面处理）不只是"好看"，而是成本和工艺的连锁判断；② 设计评审中工程师常说的"做不到"，背后往往是公差、良率或模具投入的问题；③ 用户需要的不是"酷"，而是"懂我"。这些不是 PM 的完整能力，但它们是我转行的起点。以下是我自学补上的模块，每一块我都知道还差很远——但我至少知道差在哪里。</p><div class="pills"><span class="pill">市场调研与分析</span><span class="pill">用户需求定义</span><span class="pill">功能优先级排序</span><span class="pill">PRD 框架</span><span class="pill">工艺材料判断</span><span class="pill">BOM 成本模拟</span><span class="pill">风险识别与应对</span></div></div>
+        </div>
+        <div class="grid-3" style="margin-top:16px">
+          <div class="card"><span class="metric">899</span><h3>标准版 · 入门验证</h3><p>产品策略：用最低可行配置验证"正方体桌面音响 + 整面屏"这个产品定义在 899 元价格段是否成立。保留屏幕显示、基础蓝牙播放和 Type-C 充电，屏幕分辨率和网罩工艺按成本下限执行。核心目标是验证价格锚点，而非销量。</p></div>
+          <div class="card"><span class="metric">1099</span><h3>进阶版 · 主力出货</h3><p>产品策略：作为三个 SKU 中的主推版本，承担 60% 以上的销量预期。在标准版基础上提升屏幕刷新率、蓝牙芯片等级和金属网罩冲压工艺，同时优化功放底噪表现。定位逻辑是：让用户觉得"多加 200 元换来的升级感知很强"。</p></div>
+          <div class="card"><span class="metric">1299</span><h3>高配版 · 品质锚定</h3><p>产品策略：面向愿意为桌面质感付费的用户，提升塑料表面处理等级、屏幕贴合工艺和脚垫材质。不做功能堆砌——不增加语音助手、不做 RGB、不加 EQ 数量。高配的价值感来自"看起来和摸起来更好"，而非"功能更多"。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="market">
+      <div class="wrap">
+        <div class="section-head"><div class="num">04</div><div><h2>市场与竞品分析</h2><p class="lead">千元级桌面音响是一个成熟但非饱和的市场——这是我基于公开数据和竞品观察得出的假设。以下分析聚焦于 600-1500 元价格带，覆盖 JBL、Marshall、Bose、漫步者等品牌的核心桌面产品。信息来源包括电商平台用户评价、媒体拆机评测、以及行业讨论社区的公开内容。所有结论均为个人分析判断，不是基于企业内部的调研数据。</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>分析维度</th><th>主流竞品优势</th><th>现存短板</th><th>本产品机会点</th></tr></thead><tbody>
+          <tr><td>音质表现</td><td>成熟品牌在单元研发、调音经验和品牌信用上积累了显著优势</td><td>低价产品倾向强化低频量感，近场桌面场景下听感容易发闷、不耐久</td><td>不以"低频震撼"为卖点，转向「近场清晰度 + 人声可读性 + 长时间不疲劳」的差异化定位</td></tr>
+          <tr><td>底噪控制</td><td>中高端产品在电源滤波和功放选型上更成熟，底噪普遍可控</td><td>部分入门级产品在蓝牙待机、小音量播放时会暴露出可感知的本底噪声</td><td>将"低底噪"设为 EVT 阶段的硬性验证项，而不仅仅是营销话术——需要在功放芯片选型和 PCB 走线上做针对性设计</td></tr>
+          <tr><td>外观与桌面适配</td><td>部分品牌已建立成熟的造型识别语言（如 Marshall 的复古、Bose 的极简）</td><td>塑料机身在工艺不到位时容易产生玩具感；设备形态不统一导致桌面视觉杂乱</td><td>正方体 + 整面屏 + 金属网罩的三元组合，通过稳定的几何秩序和材质对比建立"安静的存在感"，而非抢夺视觉焦点</td></tr>
+          <tr><td>交互信息可见性</td><td>多数蓝牙音响仅依赖手机 App 或有限的物理按键</td><td>播放状态、连接状态、电量信息对用户不透明，需要额外认知成本</td><td>正面整面屏作为信息枢纽，将"正在播放什么、连了哪个设备、还剩多少电"这三个高频信息需求可视化——这是产品定义的核心差异点</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section" id="users">
+      <div class="wrap">
+        <div class="section-head"><div class="num">05</div><div><h2>用户需求与场景定义</h2><p class="lead">产品定义的前提是回答"谁在用、在哪里用、什么时候用"。我基于对桌面设备使用行为的观察和竞品评论区的问题挖掘，拆解了三类核心用户画像和四个高频痛点场景。需要诚实地说明：这些画像来自公开信息的归纳和推测，不是大规模用户调研的结果。但对我这次推演练习而言，能说清楚假设来源和边界，比样本量的大小更有训练价值。</p></div></div>
+        <div class="grid-3">
+          <div class="card"><h3>桌搭爱好者</h3><p>核心诉求：设备是桌面视觉系统的一部分，不是孤立存在的。他们对材质一致性、体积比例、线缆隐藏和长期耐看性极其敏感。购买逻辑更接近"选一件家具"而非"买一台电子设备"。对这类用户，产品的外观决策失误是不可逆的——一旦被认为"不搭"，就不会进入备选清单。</p></div>
+          <div class="card"><h3>桌面音乐用户</h3><p>核心诉求：办公或学习时需要背景音乐，每天持续使用 3-6 小时。他们不是发烧友，不会看频响曲线，但能感知"这个声音听了两个小时会不会累"。关键体验指标：小音量下的清晰度、人声的自然度、以及底噪是否会在安静环境下被注意到。对这类用户，"听着舒服"比"参数好看"重要十倍。</p></div>
+          <div class="card"><h3>影音办公混合人群</h3><p>核心诉求：一台设备覆盖音乐、会议、追剧和轻度游戏四类场景。对蓝牙连接稳定性要求高——切换设备时如果反复断连会直接退货。需要清楚知道当前连接了哪个设备，而不是在手机和电脑之间盲猜。这类用户是 SKU 策略中"进阶版"的目标人群。</p></div>
+        </div>
+        <div class="table-wrap" style="margin-top:16px"><table><thead><tr><th>真实痛点</th><th>产品转化</th><th>功能 / 工艺 / 材料方案</th></tr></thead><tbody>
+          <tr><td>桌面距离近（约 50-80cm），低频过量会干扰办公专注度和夜间使用</td><td>近场听音优先</td><td>调音方向：收紧低频量感，提升中频清晰度和人声可读性，确保 30% 音量下仍有可辨识的细节</td></tr>
+          <tr><td>夜间/安静环境下小音量播放时，本底噪声可被感知</td><td>低底噪设为 EVT 验证项</td><td>从开关电源纹波、功放芯片选型、PCB 布局和蓝牙模块待机策略四个维度拆解噪声来源，样机阶段逐项实测</td></tr>
+          <tr><td>播放信息、连接状态、充电进度"看不见"</td><td>屏幕 + 指示灯分层设计</td><td>正面屏幕承载播放信息（曲目、音量、连接设备名），屏幕下方指示灯独立表达充电/低电量/待机三类状态</td></tr>
+          <tr><td>桌面设备风格碎片化，新设备难以融入现有桌搭</td><td>克制的设计语言</td><td>低饱和配色 + 正方体稳定形态 + 金属网罩材质锚点，让产品在桌面上"有存在感但不争抢"</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section" id="strategy">
+      <div class="wrap">
+        <div class="section-head"><div class="num">06</div><div><h2>产品策略与功能取舍</h2><p class="lead">这是我这次推演中最有收获的模块——模拟一个产品经理最核心的判断：哪些功能值得进入 BOM，哪些只是"看起来热闹"。我尝试用三个 SKU 的价格-价值矩阵和两组取舍清单，展示自己理解优先级排序的逻辑。核心观点：产品的竞争力不来自"功能多"，而来自"在预算约束下，减掉了正确的东西"。</p></div></div>
+        <div class="sku">
+          <div class="sku-card"><h3>标准版</h3><span class="price">899 元</span><p>定位：价格锚点。用最低可行配置验证市场是否存在"低于千元的正方体桌面屏音响"的需求。保留屏幕、蓝牙和 Type-C 充电的核心体验，但在屏幕面板材质、网罩冲压精度和功放芯片上做成本减法。目标是让预算敏感的用户觉得"这个价位能买到这样的设计，值"。</p></div>
+          <div class="sku-card"><h3>进阶版</h3><span class="price">1099 元</span><p>定位：主力出货。三个 SKU 中承担销量主力的版本。在产品策略上遵循"加 200 元但感知升级明显"的原则——提升屏幕刷新率、升级蓝牙 5.3 芯片、金属网罩从冲压升级为蚀刻工艺、功放底噪降低约 3dB。这个版本需要在 DVT 阶段投入最多的调优资源。</p></div>
+          <div class="sku-card"><h3>高配版</h3><span class="price">1299 元</span><p>定位：品牌定调。面向愿意为"桌面上的好物件"付费的用户。升级点不在功能数量，而在感知质量：塑料机身表面从普通磨砂升级为亲肤涂层、屏幕盖板从亚克力升级为强化玻璃、脚垫从 EVA 升级为硅胶。不做语音助手、不做 RGB、不加 EQ 数量——这些是"看起来热闹但用户不为此买单"的功能。</p></div>
+        </div>
+        <div class="grid-2" style="margin-top:16px">
+          <div class="card"><h3>功能保留逻辑</h3><ul><li>正面整面屏：这是产品定义的核心差异点，将"不可见的设备状态"转化为"可读的信息"。没有这块屏，产品就退化为普通蓝牙音响。</li><li>屏幕下方集中式接口区：Type-C 充电口 + 指示灯的组合，将用户需要"找"的两个物理元素集中在一个 30mm x 15mm 的区域内，降低使用摩擦。</li><li>多面金属网罩：不只是喇叭的保护件——它是产品视觉识别度的核心载体。网孔密度、边缘固定方式和与塑料机身的过渡处理，直接决定产品的"品质感"。</li><li>底部四角脚垫：看似不起眼，但涉及防滑安全、共振隔离和桌面保护三个工程需求。高配版本升级为硅胶材质以增强阻尼感。</li></ul></div>
+          <div class="card"><h3>功能删减逻辑</h3><ul><li>不做 RGB 氛围灯：整面屏已经是视觉焦点，添加灯效只会制造视觉噪音，且与"桌面安静存在感"的定位冲突。用户在调研中也未将灯效列为购买决策因子。</li><li>不内置语音助手：麦克风阵列增加约 ¥35-50 BOM 成本，引入隐私合规风险，且桌面场景下语音交互的使用率极低（用户伸手即可触达设备）。ROI 不成立。</li><li>不增加 3.5mm AUX 等有线接口：每增加一个接口就是一次外观完整性的破坏、一次模具复杂度的提升、一次防水防尘的潜在风险点。蓝牙已覆盖 95% 以上的用户连接场景。</li><li>预算优先级排序：屏幕模组 > 声学单元 > 金属网罩 > 功放芯片 > 电池 > 塑料外壳 > 包装配件。这个排序在 BOM 超支时直接指导砍预算的方向。</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="prd">
+      <div class="wrap">
+        <div class="section-head"><div class="num">07</div><div><h2>产品规格与 PRD 框架推演</h2><p class="lead">PRD 的价值不在"写得多厚"，而在"每个规格项后面都有决策理由"。以下是我对声学、硬件、交互和音效四个模块的规格方向推演——所有数字均为基于同类产品对标和行业认知的假设，我试着标注了"如果这是真实项目，我会用什么方法验证这些假设"。</p></div></div>
+        <div class="grid-4">
+          <div class="card"><h3>声学核心配置</h3><p>假设方向：正方体多面发声结构（不少于 3 个发声面），每个发声面配备独立全频单元。单元尺寸初步假设为 40mm，腔体容积约 0.5L。验证方法：EVT 阶段制作不少于 3 组不同单元/腔体组合的声学手板，以近场频响曲线和主观听感盲测为判断依据。当前置信度：中等，需要声学工程师介入评估。</p></div>
+          <div class="card"><h3>硬件功能配置</h3><p>正面显示屏：初步假设 2.4-2.8 英寸 LCD/OLED，分辨率不低于 240x320，刷新率 ≥30fps。蓝牙：进阶版及以上采用 BT 5.3 芯片，支持双设备连接。充电：Type-C 接口，支持 5V/2A 输入。电池：初步假设 2500mAh，目标续航 8h（50% 音量）。以上规格均需在 EVT 阶段验证实际功耗后锁定。</p></div>
+          <div class="card"><h3>交互体验规则</h3><p>屏幕信息层级：第一层（常显）——音量、电量、蓝牙连接状态；第二层（播放时显示）——曲目名称、播放进度条；第三层（用户操作反馈）——音量调节动画、设备切换提示。指示灯规则：白灯呼吸 = 充电中，白灯常亮 = 充满，红灯闪烁 = 低电量（<10%），绿灯快闪 = 蓝牙配对模式。实体按键：顶部 3 键（音量 +/-、播放/暂停），按键表面与机身齐平以保持外观完整性。</p></div>
+          <div class="card"><h3>音效模式规划</h3><p>预设 4 种 EQ 模式，不做过度细分：人声模式（提升 200-800Hz 清晰度）、音乐模式（相对平直的参考曲线）、电影模式（适度扩展声场宽度，控制低频不轰头）、夜间模式（动态压缩 + 低频衰减，保护小音量下的可听性）。关键验证项：正方体多面发声在不同模式下的一致性——不同面之间的声压级差不应超过 ±2dB。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="materials">
+      <div class="wrap">
+        <div class="section-head"><div class="num">08</div><div><h2>材料与工艺选型逻辑</h2><p class="lead">我的工业设计背景让我对材料、结构、工艺这些话题有天然的敏感度。这次推演中，我尝试将这种敏感度转化为产品经理的语言——把"这个材质看起来高级"翻译成"这个材质的冲击强度、热变形温度、表面硬度、模具周期和单件成本是否满足产品定义"。以下四步是我梳理的选型决策框架，每步都标注了输入信息和判断依据。</p></div></div>
+        <div class="flow">
+          <div class="flow-step"><span>01 / 行业对标</span><h3>建立规格边界</h3><p>输入：JBL Charge 系列、Marshall Emberton、Bose SoundLink、漫步者 M 系列等带屏/桌面音响的拆解报告和用户评价。输出：屏幕尺寸 2.0-3.0 英寸、单元 36-50mm、机身三边 100-140mm、BOM 占比声学 35-45% 的行业基准区间。判断：120mm 正方体在此区间内有竞争力，但需要在声学效率和散热上做针对性设计。</p></div>
+          <div class="flow-step"><span>02 / 痛点倒推</span><h3>定义验证优先级</h3><p>输入：用户投诉中的高频词——底噪、断连、廉价感、占地方。输出：将底噪控制、蓝牙稳定性、塑料表面品质、网罩共振四项列为 EVT 阶段必须验证的硬性指标。判断：这四个项中任何一个不达标都构成发布阻断项，不能用"软件后续 OTA"或"下一代表改进"来推迟。</p></div>
+          <div class="flow-step"><span>03 / 产品定位</span><h3>匹配桌面场景</h3><p>输入：桌面设备的行为特征——用户距设备 50-80cm、设备长期静置于桌面、视觉接触时长每天 6-10 小时。输出：正方体 + 整面屏 + 金属网罩的组合方案，用几何稳定性降低视觉疲劳，用屏幕承担信息可见性。判断：这个组合在千元价位段有差异化空间，但需要让用户在第一眼就理解"它是什么、和普通蓝牙音响有什么不同"。</p></div>
+          <div class="flow-step"><span>04 / 成本约束</span><h3>控制量产可行性</h3><p>输入：目标零售价 899-1299 元，按硬件行业惯例反推 BOM 成本约为零售价的 28-35%，即 ¥250-450。输出：预算分配优先级的明确排序（屏幕 > 单元 > 网罩 > 功放 > 电池 > 外壳 > 配件）。判断：BOM 超支时的砍预算方向已预先明确——先砍配件和包装，再降外壳表面等级，不可压缩屏幕和声学单元的核心规格。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="bom">
+      <div class="wrap">
+        <div class="section-head"><div class="num">09</div><div><h2>BOM 成本模拟与商业逻辑推演</h2><p class="lead">我理解的 BOM 粗估不是财务工作，而是产品经理验证"售价-成本-体验"三角是否成立的思维工具。以下模拟基于公开拆机报告、行业报价区间和同类产品对标，按零售价的 28-35% 反推 BOM 区间。我没有实际询价经验，但通过这个过程，我练习了在成本约束下做功能取舍的思维方式——在我看来，这比具体的数字准确度更重要。</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>分类</th><th>核心物料</th><th>成本关注点</th><th>SKU 差异逻辑</th></tr></thead><tbody>
+          <tr><td>声学</td><td>全频单元 ×3-4、金属网罩、吸音棉、内部腔体支架</td><td>占 BOM 约 35-40%，决定近场听感基线。多面发声单元的配对一致性是关键控制点</td><td>高配版升级单元磁路和网罩蚀刻精度；基础版使用同尺寸但公差较宽的单元批次，优先保证一致性下限</td></tr>
+          <tr><td>显示与电子</td><td>LCD/OLED 屏幕模组、蓝牙 SoC、D 类功放芯片、PMIC 电源管理、电池</td><td>占 BOM 约 30-35%。屏幕是产品定义的锚点，不能降级为段码屏；功放底噪和蓝牙稳定性在此模块内决定</td><td>标准版屏幕降分辨率、蓝牙 5.1；进阶版及以上升级为 BT 5.3 + 更高刷新率屏幕</td></tr>
+          <tr><td>结构</td><td>ABS/PC 外壳、屏幕盖板、四个脚垫、内部支撑骨架、螺丝/卡扣</td><td>占 BOM 约 15-20%。塑料表面处理等级和装配间隙直接影响用户对"廉价感/品质感"的判断</td><td>高配版升级为亲肤涂层外壳 + 硅胶脚垫 + 玻璃屏幕盖板；基础版使用普通磨砂 ABS + EVA 脚垫 + 亚克力盖板</td></tr>
+          <tr><td>接口与交互</td><td>Type-C 连接器、LED 指示灯、微动按键/FPC、透光件</td><td>占 BOM 约 5-8%。Type-C 是用户日常接触点，需保证 ≥5000 次插拔寿命；指示灯透光均匀性需在 DVT 阶段确认</td><td>接口规格全 SKU 统一，不在此处做差异化——Type-C 和指示灯是基础体验，不应分档</td></tr>
+          <tr><td>配件与包装</td><td>USB A-to-C 充电线、说明书、内托、彩盒</td><td>占 BOM 约 3-5%。这是 BOM 超支时的第一砍预算方向，不追求开箱仪式感</td><td>全 SKU 统一配件方案——一根线和一份说明书足够，不做充电头捆绑（用户自有 USB 充电器渗透率接近 100%）</td></tr>
+        </tbody></table></div>
+        <div class="note">说明：BOM 数据来自公开拆机报告（JBL Charge 5、Marshall Emberton II、Bose SoundLink Flex）、阿里巴巴 1688 供应商报价区间和同类方案公司的非正式报价参考。所有数字均为立项阶段粗估，用于说明成本意识和取舍逻辑，不等同于工厂 RFQ 后的最终核价。实际量产 BOM 需要与至少 3 家 ODM/OEM 完成询价后才能锁定。</div>
+      </div>
+    </section>
+
+    <section class="section" id="risk">
+      <div class="wrap">
+        <div class="section-head"><div class="num">10</div><div><h2>风险识别与应对思考</h2><p class="lead">即便是虚拟产品方案，我也要求自己诚实面对"哪些问题我还回答不了"。以下四个维度的风险是我在推演中识别出置信度最低的模块——它们的共同特点是：不能靠桌面推演解决，如果真的做这个产品，必须在样机阶段实测。我尝试标注了风险的严重程度和应对方向，锻炼自己预判问题而非事后补救的思维习惯。</p></div></div>
+        <div class="grid-4">
+          <div class="card"><h3>声学风险 · 高严重性</h3><p>正方体小体积（约 1.7L）+ 多面发声 + 金属网罩的组合存在三个潜在声学问题：网罩与腔体之间的共振频段可能导致特定频率异常隆起；多面单元之间的相位干涉可能造成某些听音位置的声压抵消；小腔体对低频延伸的物理限制可能让声音偏干薄。验证时机：EVT 阶段制作 3-5 组声学手板，通过 Klippel 近场扫描 + 主观盲测来锁定方案。如果 EVT 后仍有不可接受的共振问题，需要评估是否增设内部加强筋或调整网罩固定结构。</p></div>
+          <div class="card"><h3>工艺风险 · 中等严重性</h3><p>塑料机身（ABS/PC）+ 屏幕盖板（玻璃或亚克力）+ 金属网罩（不锈钢或铝合金）是三种不同热膨胀系数的材料在同一个装配体上相邻。核心风险：温差导致的装配缝变化（可能出现异响或缝隙不均）、三种材料之间的色差在不同光源下表现不一致、网罩边缘的毛刺或翻边在批量生产中的一致性。验证时机：DVT 阶段完成高低温循环测试和色差仪检测，提前与模具厂定义关键配合面的公差带（建议关键间隙公差 ±0.08mm）。</p></div>
+          <div class="card"><h3>成本风险 · 高发生概率</h3><p>BOM 超支是硬件产品最常见的风险。当前方案中 BOM 最大的不确定性来自：屏幕模组的采购量价关系（小批量采购价可能比大批量高 40-60%）、金属网罩的工艺选择（蚀刻 vs 冲压的成本差约 3-5 倍）、以及功放芯片的供应稳定性。应对策略：① 预设"砍预算路线图"——配件包装 → 外壳表面处理 → 脚垫材质 → 屏幕盖板材质的逐级降级顺序；② 将声学单元和功放芯片设为不可妥协项，其他模块弹性调整。</p></div>
+          <div class="card"><h3>体验取舍风险 · 中等严重性</h3><p>不做 RGB、不装语音助手、不加 AUX 接口——这些减法在产品逻辑上是正确的，但存在一个市场风险：电商详情页的功能对比表在"功能数量"上会吃亏。应对策略不是在功能上妥协，而是在产品页突出"为什么不做"的理由，把减法包装成设计主张而非成本妥协。同步准备：如果市场反馈确实需要某个被砍功能（如 AUX），在结构上预留一个可堵上的开孔位，降低后期加回的模具修改成本。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="summary">
+      <div class="wrap">
+        <div class="section-head"><div class="num">11</div><div><h2>总结：我为什么想做产品经理</h2><p class="lead">重申：我没有实际 PM 项目经验。但我想用这段文字说清楚三件事：为什么转行、我已经做了什么准备、以及为什么我认为设计背景 + 自学 PM 的组合对一家做硬件的公司是有价值的。</p></div></div>
+        <div class="summary">
+          <p><strong>为什么从设计转产品：</strong>实习期间我发现，决定一个产品最终好不好用的，不是视觉方案的精致程度，而是更上游的取舍——功能做不做、做到什么程度、优先保证谁的体验、成本花在哪。设计师在这些决策中往往是执行者而非发起者。我想成为那个在做决策的人，而不只是把别人做的决策画得漂亮。</p>
+          <p><strong>我已经做了哪些准备：</strong>三个月自学中，我系统阅读了《硬件产品经理》、拆解了 JBL Charge、Marshall Emberton、Bose SoundLink 等产品的公开拆机报告和用户评价，在电商评论区挖掘了上千条真实反馈来理解用户到底在抱怨什么。这份网站就是我的"结业作业"——用一个虚拟产品把学到的框架跑了一遍。我知道它离真正可量产的产品评审还差很远，但至少每次判断我都问了自己"为什么"。</p>
+          <p><strong>我能带来的独特价值：</strong>① 我能用设计师的语言和设计师、结构工程师有效沟通（而不是用表格和 deadline 单向施压）；② 我对材料、工艺、CMF 有实际体感，不是从零开始学；③ 我证明了自学能力——没有人带我，但我自己找到了学习的路径并做出了产出物。如果你在招的不是"马上能独当一面的 PM"，而是"有底层逻辑、学得快、能从设计侧补强团队视角的人"，我们也许可以聊聊。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>从设计到产品的自学历程 · 一份诚实的虚拟产品作业 · 期待一次面试机会</footer>
+
+  <script>
+    (() => {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const progress = document.querySelector('.scroll-progress');
+      const nav = document.querySelector('.nav');
+      const sections = [...document.querySelectorAll('main section')];
+      const navLinks = [...document.querySelectorAll('.nav-links a')];
+      const navMap = new Map(navLinks.map((link) => [link.getAttribute('href')?.slice(1), link]));
+
+      const updateProgress = () => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = max > 0 ? window.scrollY / max : 0;
+        progress.style.transform = `scaleX(${Math.min(1, Math.max(0, ratio))})`;
+      };
+
+      const setActiveNav = (id) => {
+        navLinks.forEach((link) => link.classList.toggle('is-active', link === navMap.get(id)));
+      };
+
+      navLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          link.classList.remove('glass-pulse');
+          void link.offsetWidth;
+          link.classList.add('glass-pulse');
+        });
+      });
+
+      const updateNavState = () => {
+        nav.classList.toggle('is-scrolled', window.scrollY > 18);
+      };
+
+      if (!reduceMotion && 'IntersectionObserver' in window) {
+        const revealItems = [
+          ...document.querySelectorAll('.section-head, .card, .sku-card, .flow-step, .showcase-main, .showcase-item, .asset-card, .table-wrap, .slogan, .summary')
+        ];
+
+        revealItems.forEach((item, index) => {
+          item.classList.add('reveal');
+          item.style.setProperty('--reveal-delay', index % 5);
+        });
+
+        const revealObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.14, rootMargin: '0px 0px -8% 0px' });
+
+        revealItems.forEach((item) => revealObserver.observe(item));
+      }
+
+      if ('IntersectionObserver' in window) {
+        const navObserver = new IntersectionObserver((entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          if (visible) setActiveNav(visible.target.id);
+        }, { threshold: [0.24, 0.48, 0.72], rootMargin: '-18% 0px -48% 0px' });
+
+        sections.forEach((section) => navObserver.observe(section));
+      }
+
+      const interactive = [...document.querySelectorAll('.hero-media, .showcase-main, .card, .sku-card, .asset-card, .flow-step, .showcase-item, .summary')];
+
+      if (!reduceMotion) {
+        interactive.forEach((el) => {
+          el.addEventListener('pointermove', (event) => {
+            const rect = el.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / rect.width;
+            const y = (event.clientY - rect.top) / rect.height;
+            el.style.setProperty('--tilt-x', `${((x - 0.5) * 4).toFixed(2)}deg`);
+            el.style.setProperty('--tilt-y', `${((y - 0.5) * -4).toFixed(2)}deg`);
+          });
+
+          el.addEventListener('pointerleave', () => {
+            el.style.setProperty('--tilt-x', '0deg');
+            el.style.setProperty('--tilt-y', '0deg');
+          });
+        });
+
+        const parallaxTargets = [...document.querySelectorAll('.hero-media, .showcase-main')];
+        let ticking = false;
+        const updateParallax = () => {
+          parallaxTargets.forEach((el) => {
+            const rect = el.getBoundingClientRect();
+            const centerOffset = (rect.top + rect.height / 2 - window.innerHeight / 2) / window.innerHeight;
+            el.style.setProperty('--scroll-shift', `${(centerOffset * -18).toFixed(2)}px`);
+          });
+          updateProgress();
+          updateNavState();
+          ticking = false;
+        };
+
+        window.addEventListener('scroll', () => {
+          if (!ticking) {
+            requestAnimationFrame(updateParallax);
+            ticking = true;
+          }
+        }, { passive: true });
+
+        window.addEventListener('resize', updateParallax);
+        updateParallax();
+      } else {
+        window.addEventListener('scroll', () => {
+          updateProgress();
+          updateNavState();
+        }, { passive: true });
+        updateProgress();
+        updateNavState();
+      }
+    })();
+  </script>
+</body>
+</html>
